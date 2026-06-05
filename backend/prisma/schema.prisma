@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum FuelType {
+  GASOLINE
+  DIESEL
+  GPL
+  METHANE
+}
+
+model Station {
+  id           Int           @id @default(autoincrement())
+  name         String
+  brand        String?
+  address      String
+  city         String
+  province     String
+  latitude     Float
+  longitude    Float
+  fuelPrices   FuelPrice[]
+  priceHistory PriceHistory[]
+}
+
+model FuelPrice {
+  id        Int      @id @default(autoincrement())
+  station   Station  @relation(fields: [stationId], references: [id])
+  stationId Int
+  fuelType  FuelType
+  price     Float
+  updatedAt DateTime @updatedAt
+
+  @@unique([stationId, fuelType])
+}
+
+model PriceHistory {
+  id         Int      @id @default(autoincrement())
+  station    Station  @relation(fields: [stationId], references: [id])
+  stationId  Int
+  fuelType   FuelType
+  price      Float
+  recordedAt DateTime @default(now())
+}
